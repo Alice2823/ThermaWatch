@@ -1,0 +1,58 @@
+[19:46:03.359] === ThermaWatch Sensor Bridge Starting ===
+[19:46:03.381] Mode: NORMAL
+[19:46:03.383] Poll interval: 1000ms
+[19:46:03.383] Process ID: 15444
+[19:46:03.383] Working directory: C:\ThermaWatch\src-tauri
+[19:46:03.392] Is elevated (admin): True
+[19:46:03.518] Heartbeat emitted
+[19:46:03.518] Creating Computer object...
+[19:46:03.523] Opening hardware access...
+[19:46:05.705] Computer.Open() completed in 2180ms
+[19:46:05.705] First hardware update pass...
+[19:46:05.762] First update completed in 56ms
+[19:46:06.267] Second hardware update pass...
+[19:46:06.273] Second update completed in 5ms
+[19:46:06.273] Enumerating sensors...
+[19:46:06.275] Discovery complete: 9 hardware, 84 sensors
+[19:46:06.275]   HW: Lenovo 3151 (Motherboard) [/motherboard]
+[19:46:06.275]   HW: AMD Ryzen 5 PRO 3400GE w/ Radeon Vega Graphics (Cpu) [/amdcpu/0]
+[19:46:06.275]   HW: Generic Memory (Memory) [/ram]
+[19:46:06.275]   HW: AMD Radeon(TM) Vega 11 Graphics (GpuAmd) [/gpu-amd/0]
+[19:46:06.275]   HW: Force MP510 (Storage) [/nvme/0]
+[19:46:06.275]   HW: Ethernet (Network) [/nic/%7B21E5F380-B602-415F-B1AB-2AA9D0FF5C00%7D]
+[19:46:06.275]   HW: Local Area Connection* 1 (Network) [/nic/%7B2F5C93D5-E1C1-4035-97EA-AB90F7A24670%7D]
+[19:46:06.275]   HW: Local Area Connection* 10 (Network) [/nic/%7B2EDB5F77-D5D7-4569-8426-6318F1176E38%7D]
+[19:46:06.275]   HW: Wi-Fi (Network) [/nic/%7BDCC518B9-7FB1-498D-976F-D2740ACCA9B9%7D]
+[19:46:06.276]   Sensor: CPU Core #1 (Load) [/amdcpu/0/load/2]
+[19:46:06.276]   Sensor: CPU Core #2 (Load) [/amdcpu/0/load/3]
+[19:46:06.276]   Sensor: CPU Core #3 (Load) [/amdcpu/0/load/4]
+[19:46:06.276]   Sensor: CPU Core #4 (Load) [/amdcpu/0/load/5]
+[19:46:06.276]   Sensor: CPU Core #5 (Load) [/amdcpu/0/load/6]
+[19:46:06.276]   Sensor: CPU Core #6 (Load) [/amdcpu/0/load/7]
+[19:46:06.276]   Sensor: CPU Core #7 (Load) [/amdcpu/0/load/8]
+[19:46:06.276]   Sensor: CPU Core #8 (Load) [/amdcpu/0/load/9]
+[19:46:06.276]   Sensor: CPU Total (Load) [/amdcpu/0/load/0]
+[19:46:06.276]   Sensor: CPU Core Max (Load) [/amdcpu/0/load/1]
+[19:46:06.276]   Sensor: Package (Power) [/amdcpu/0/power/0]
+[19:46:06.276]   Sensor: Core #1 (Clock) [/amdcpu/0/clock/1]
+[19:46:06.276]   Sensor: Core #1 (Factor) [/amdcpu/0/factor/0]
+[19:46:06.276]   Sensor: Core #1 (SMU) (Power) [/amdcpu/0/power/1]
+[19:46:06.276]   Sensor: Core #1 VID (Voltage) [/amdcpu/0/voltage/2]
+[19:46:06.276]   Sensor: Core #2 (Clock) [/amdcpu/0/clock/2]
+[19:46:06.276]   Sensor: Core #2 (Factor) [/amdcpu/0/factor/1]
+[19:46:06.276]   Sensor: Core #2 (SMU) (Power) [/amdcpu/0/power/2]
+[19:46:06.276]   Sensor: Core #2 VID (Voltage) [/amdcpu/0/voltage/3]
+[19:46:06.276]   Sensor: Core #3 (Clock) [/amdcpu/0/clock/3]
+[19:46:06.276]   ... and 64 more sensors
+[19:46:06.280] Discovery message emitted to stdout
+[19:46:06.280] Entering polling loop...
+[19:46:07.314] Poll #1: 84 readings
+[19:46:08.352] Poll #2: 84 readings
+[19:46:09.398] Poll #3: 84 readings
+[19:47:08.294] Poll #60: 84 readings
+[19:48:10.267] Poll #120: 84 readings
+[19:49:12.501] Poll #180: 84 readings
+[19:50:14.689] Poll #240: 84 readings
+[19:51:17.054] Poll #300: 84 readings
+[19:52:19.216] Poll #360: 84 readings
+[19:53:17.198] Polling loop ended. Shutting down.

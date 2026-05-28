@@ -1,0 +1,28 @@
+:root {
+  /* Base colors */
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #1a1f36;
+  --bg-card: rgba(255, 255, 255, 0.05);
+  --border-card: rgba(255, 255, 255, 0.1);
+
+  /* Accent colors */
+  --accent-primary: #00d4ff;
+  --accent-safe: #00ff88;
+  --accent-warning: #ffaa00;
+  --accent-critical: #ff3366;
+
+  /* Glassmorphism */
+  --glass-blur: 10px;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+  /* Typography */
+  --font-primary: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Spacing */
+  --sidebar-width: 64px;
+  --card-gap: 16px;
+  --card-radius: 12px;
+}
