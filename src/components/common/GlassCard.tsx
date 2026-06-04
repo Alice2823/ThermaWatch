@@ -23,8 +23,8 @@ const GlassCard = React.memo<GlassCardProps>(function GlassCard({
 
   const hoverAnimation = animate
     ? {
-        scale: 1.02,
-        boxShadow: `0 8px 32px rgba(0,0,0,0.3), 0 0 15px ${glowColor}`,
+        scale: 1.015,
+        boxShadow: `0 12px 40px rgba(0, 0, 0, 0.4), 0 0 12px ${glowColor}33, inset 0 0 12px ${glowColor}15`,
       }
     : undefined;
 

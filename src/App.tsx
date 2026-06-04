@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AppLayout } from './components/layout';
+import { useSettingsStore } from './stores';
 import {
   DashboardPage,
   CpuPage,
@@ -13,6 +15,17 @@ import {
 import DiagnosticsPage from './pages/DiagnosticsPage';
 
 function App() {
+  useEffect(() => {
+    const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+    if (isTauri) {
+      const { startWithWindows, minimizeToTray } = useSettingsStore.getState();
+      import('@tauri-apps/api/core').then(({ invoke }) => {
+        invoke('set_autostart', { enable: startWithWindows }).catch(console.error);
+        invoke('set_minimize_to_tray', { enable: minimizeToTray }).catch(console.error);
+      });
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

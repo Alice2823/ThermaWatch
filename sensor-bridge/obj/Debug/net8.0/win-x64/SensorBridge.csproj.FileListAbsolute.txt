@@ -204,3 +204,8 @@ C:\ThermaWatch\sensor-bridge\obj\Debug\net8.0\win-x64\refint\ThermaWatch.SensorB
 C:\ThermaWatch\sensor-bridge\obj\Debug\net8.0\win-x64\ThermaWatch.SensorBridge.pdb
 C:\ThermaWatch\sensor-bridge\obj\Debug\net8.0\win-x64\SensorBridge.genruntimeconfig.cache
 C:\ThermaWatch\sensor-bridge\obj\Debug\net8.0\win-x64\ref\ThermaWatch.SensorBridge.dll
+C:\ThermaWatch\sensor-bridge\obj\Debug\net8.0\win-x64\SensorBridge.sourcelink.json
+C:\ThermaWatch\sensor-bridge\bin\Debug\net8.0\win-x64\BlackSharp.Core.dll
+C:\ThermaWatch\sensor-bridge\bin\Debug\net8.0\win-x64\DiskInfoToolkit.dll
+C:\ThermaWatch\sensor-bridge\bin\Debug\net8.0\win-x64\RAMSPDToolkit-NDD.dll
+C:\ThermaWatch\sensor-bridge\bin\Debug\net8.0\win-x64\System.Threading.AccessControl.dll

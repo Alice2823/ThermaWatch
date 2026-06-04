@@ -31,10 +31,28 @@ export interface CpuMetrics {
 
 export interface DiagnosticsInfo {
   bridgeRunning: boolean;
+  /** Whether the TCP IPC connection to the bridge is active */
+  bridgeConnected: boolean;
+  /** Whether the bridge process has Administrator privileges */
+  bridgeElevated: boolean;
+  /** Whether the bridge launch failed (e.g. UAC cancelled) */
+  bridgeFailed: boolean;
   bridgePath: string;
   sensorCount: number;
   lastRefresh: number;
   rawSensorNames: string[];
   hardwareList: string[];
   errorLog: string;
+  /** Total sensors discovered by the bridge */
+  rawSensorCount: number;
+  /** Sensors that parsed as Temperature type */
+  parsedTemperatureCount: number;
+  /** Sensors discovered but not currently emitting readings */
+  ignoredSensorNames: string[];
+  /** Process ID of the bridge process */
+  bridgePid: number | null;
+  /** Timestamp of the last successful JSON message payload */
+  lastPayloadTimestamp: number | null;
+  /** Number of JSON parse errors encountered */
+  jsonParseErrors: number;
 }

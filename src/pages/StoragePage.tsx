@@ -30,6 +30,9 @@ const StoragePage: React.FC = () => {
     const grouped: Record<string, typeof storageSensors> = {};
     for (const sensor of storageSensors) {
       const driveName = sensor.hardwareName || 'Unknown Drive';
+      if (sensor.sensorType === 'temperature' && /critical|limit|trip|threshold|warning|tjmax/i.test(sensor.name)) {
+        continue;
+      }
       if (!grouped[driveName]) {
         grouped[driveName] = [];
       }
@@ -51,7 +54,68 @@ const StoragePage: React.FC = () => {
       sensors: typeof storageSensors;
     }> = {};
 
+    // Preprocess: Separate motherboard/system sensors from real physical drives to support temperature fallback/borrowing
+    const realDrives: Record<string, typeof storageSensors> = {};
+    const systemSensors: typeof storageSensors = [];
+
+    const isSystemNode = (name: string) => 
+      /motherboard|mainboard|superio|embeddedcontroller|system|acpi|asus|gigabyte|msi|asrock|biostar|evga|nzxt|lenovo|dell|hp|acer|apple/i.test(name);
+
     for (const [driveName, driveSensors] of Object.entries(drives)) {
+      if (isSystemNode(driveName)) {
+        systemSensors.push(...driveSensors);
+      } else {
+        realDrives[driveName] = [...driveSensors];
+      }
+    }
+
+    const systemTempSensors = systemSensors.filter(s => s.sensorType === 'temperature');
+    const usedSystemTempIds = new Set<string>();
+
+    if (Object.keys(realDrives).length > 0 && systemTempSensors.length > 0) {
+      for (const [driveName, driveSensors] of Object.entries(realDrives)) {
+        const hasTemp = driveSensors.some(s => s.sensorType === 'temperature');
+        if (!hasTemp) {
+          const nameLower = driveName.toLowerCase();
+          const isNvme = nameLower.includes('nvme') || nameLower.includes('m.2');
+          const isSsd = nameLower.includes('ssd');
+          const isHdd = nameLower.includes('hdd') || nameLower.includes('hard') || nameLower.includes('wd') || nameLower.includes('seagate');
+
+          // First pass: match by name keywords
+          let borrowed = systemTempSensors.find(s => {
+            if (usedSystemTempIds.has(s.id)) return false;
+            const sNameLower = s.name.toLowerCase();
+            if (isNvme && (sNameLower.includes('nvme') || sNameLower.includes('ssd'))) return true;
+            if (isSsd && sNameLower.includes('ssd')) return true;
+            if (isHdd && sNameLower.includes('hdd')) return true;
+            return false;
+          });
+
+          // Second pass: fallback to first unused system temp sensor
+          if (!borrowed) {
+            borrowed = systemTempSensors.find(s => !usedSystemTempIds.has(s.id));
+          }
+
+          if (borrowed) {
+            usedSystemTempIds.add(borrowed.id);
+            driveSensors.push(borrowed);
+          }
+        }
+      }
+
+      // Collect unused system sensors to display them separately
+      const unusedSystemSensors = systemTempSensors.filter(s => !usedSystemTempIds.has(s.id));
+      if (unusedSystemSensors.length > 0) {
+        realDrives['System Storage Sensors'] = unusedSystemSensors;
+      }
+    } else if (Object.keys(realDrives).length === 0) {
+      // Fallback to original drives list if no real drives are detected
+      for (const [driveName, driveSensors] of Object.entries(drives)) {
+        realDrives[driveName] = [...driveSensors];
+      }
+    }
+
+    for (const [driveName, driveSensors] of Object.entries(realDrives)) {
       const tempSensor = driveSensors.find(s => s.sensorType === 'temperature');
       const readSensor = driveSensors.find(s => s.sensorType === 'throughput' && s.id.includes('read'));
       const writeSensor = driveSensors.find(s => s.sensorType === 'throughput' && s.id.includes('write'));

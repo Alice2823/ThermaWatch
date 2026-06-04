@@ -59,25 +59,84 @@ const DiagnosticsPage: React.FC = () => {
           <GlassCard className="p-4" animate={false}>
             <div className="flex flex-col gap-3">
               <h3 className="text-sm uppercase tracking-wider text-white/50">Sensor Bridge</h3>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <div>
                   <span className="text-xs text-white/40">Status</span>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.bridgeRunning ? 'bg-accent-safe' : 'bg-accent-critical'}`} />
+                    <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.bridgeRunning ? 'bg-[var(--accent-safe)]' : 'bg-[var(--accent-critical)]'}`} />
                     <span className="text-sm text-white/80">
                       {diagnostics.bridgeRunning ? 'Running' : 'Not Running'}
                     </span>
                   </div>
                 </div>
                 <div>
-                  <span className="text-xs text-white/40">Sensors Found</span>
-                  <p className="text-2xl font-mono font-bold text-white/90 mt-1">
+                  <span className="text-xs text-white/40">Connection</span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.bridgeConnected ? 'bg-[var(--accent-safe)] animate-pulse' : 'bg-[var(--accent-critical)]'}`} />
+                    <span className="text-sm text-white/80">
+                      {diagnostics.bridgeConnected ? 'Connected' : 'Disconnected'}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Privilege</span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.bridgeElevated ? 'bg-[var(--accent-primary)]' : 'bg-[var(--accent-warning)]'}`} />
+                    <span className="text-sm text-white/80">
+                      {diagnostics.bridgeElevated ? 'Elevated (Admin)' : 'Standard User'}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Health</span>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className={`w-2.5 h-2.5 rounded-full ${diagnostics.bridgeFailed ? 'bg-[var(--accent-critical)]' : 'bg-[var(--accent-safe)]'}`} />
+                    <span className="text-sm text-white/80">
+                      {diagnostics.bridgeFailed ? 'Launch Failed' : 'Healthy'}
+                    </span>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Active Sensors</span>
+                  <p className="text-2xl font-mono font-bold text-[var(--accent-safe)] mt-1">
                     {diagnostics.sensorCount}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Raw Discovered</span>
+                  <p className="text-2xl font-mono font-bold text-white/90 mt-1">
+                    {diagnostics.rawSensorCount}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Parsed Temperatures</span>
+                  <p className="text-2xl font-mono font-bold text-[var(--accent-primary)] mt-1">
+                    {diagnostics.parsedTemperatureCount}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Bridge PID</span>
+                  <p className="text-2xl font-mono font-bold text-[var(--accent-primary)] mt-1">
+                    {diagnostics.bridgePid ?? 'N/A'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">JSON Parse Errors</span>
+                  <p className={`text-2xl font-mono font-bold mt-1 ${diagnostics.jsonParseErrors > 0 ? 'text-[var(--accent-critical)] animate-pulse' : 'text-white/60'}`}>
+                    {diagnostics.jsonParseErrors}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs text-white/40">Last Payload</span>
+                  <p className="text-sm font-mono text-white/60 mt-1">
+                    {diagnostics.lastPayloadTimestamp && diagnostics.lastPayloadTimestamp > 0
+                      ? new Date(diagnostics.lastPayloadTimestamp).toLocaleTimeString()
+                      : 'Never'}
                   </p>
                 </div>
                 <div className="col-span-2">
                   <span className="text-xs text-white/40">Bridge Path</span>
-                  <p className="text-xs font-mono text-accent-primary mt-1 break-all">
+                  <p className="text-xs font-mono text-[var(--accent-primary)] mt-1 break-all">
                     {diagnostics.bridgePath || 'Not found'}
                   </p>
                 </div>
@@ -129,6 +188,32 @@ const DiagnosticsPage: React.FC = () => {
                   <ul className="space-y-1">
                     {diagnostics.rawSensorNames.map((name, i) => (
                       <li key={i} className="text-xs font-mono text-white/70 py-0.5 px-2 rounded bg-white/5">
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </div>
+          </GlassCard>
+
+          {/* Ignored/Filtered Sensors */}
+          <GlassCard className="p-4" animate={false}>
+            <div className="flex flex-col gap-3">
+              <h3 className="text-sm uppercase tracking-wider text-[var(--accent-warning)] flex items-center gap-2">
+                <span>⚠️</span>
+                <span>Ignored / Filtered Sensors ({diagnostics.ignoredSensorNames.length})</span>
+              </h3>
+              <p className="text-xs text-white/45">
+                These sensors were discovered by the bridge but are filtered out from active monitoring (e.g., repeating 0.0 values, invalid readings, or disabled/unsupported sensor types).
+              </p>
+              <div className="max-h-48 overflow-y-auto">
+                {diagnostics.ignoredSensorNames.length === 0 ? (
+                  <p className="text-xs text-white/30 italic">No ignored sensors</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {diagnostics.ignoredSensorNames.map((name, i) => (
+                      <li key={i} className="text-xs font-mono text-[var(--accent-warning)]/85 py-0.5 px-2 rounded bg-[var(--accent-warning)]/5 border border-[var(--accent-warning)]/10">
                         {name}
                       </li>
                     ))}

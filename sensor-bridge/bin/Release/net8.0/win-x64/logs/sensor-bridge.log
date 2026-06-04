@@ -1,0 +1,6 @@
+[00:57:41.105] === ThermaWatch Sensor Bridge Starting ===
+[00:57:41.123] Mode: TEST
+[00:57:41.124] Poll interval: 1000ms
+[00:57:41.124] Process ID: 14720
+[00:57:41.128] Is elevated (admin): False
+[00:57:41.128] Warm-up cycles: 5 x 500ms

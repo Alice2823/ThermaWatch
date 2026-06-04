@@ -101,10 +101,22 @@ export const useSettingsStore = create<SettingsState>()(
 
       setStartWithWindows: (val: boolean) => {
         set({ startWithWindows: val });
+        const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+        if (isTauri) {
+          import('@tauri-apps/api/core').then(({ invoke }) => {
+            invoke('set_autostart', { enable: val }).catch(console.error);
+          });
+        }
       },
 
       setMinimizeToTray: (val: boolean) => {
         set({ minimizeToTray: val });
+        const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+        if (isTauri) {
+          import('@tauri-apps/api/core').then(({ invoke }) => {
+            invoke('set_minimize_to_tray', { enable: val }).catch(console.error);
+          });
+        }
       },
 
       setTheme: (theme: 'dark' | 'midnight' | 'cyberpunk') => {

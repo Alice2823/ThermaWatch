@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { SensorInfo, SensorReading, SensorCategory, CpuMetrics } from '../types';
+import type { SensorInfo, SensorReading, SensorCategory, CpuMetrics, DiagnosticsInfo } from '../types';
 import { useAlertStore } from './alertStore';
 import { useSettingsStore } from './settingsStore';
 
@@ -22,6 +22,8 @@ interface SensorState {
   cpuMetrics: CpuMetrics | null;
   /** Maximum entries per sensor in the history buffer */
   maxEntries: number;
+  /** Latest diagnostics from the backend */
+  diagnostics: DiagnosticsInfo | null;
 }
 
 interface SensorActions {
@@ -33,6 +35,8 @@ interface SensorActions {
   setLoading: (loading: boolean) => void;
   /** Updates CPU metrics */
   setCpuMetrics: (metrics: CpuMetrics) => void;
+  /** Updates bridge diagnostics */
+  setDiagnostics: (diagnostics: DiagnosticsInfo) => void;
 }
 
 export type SensorStore = SensorState & SensorActions;
@@ -44,6 +48,7 @@ export const useSensorStore = create<SensorStore>((set, get) => ({
   isLoading: true,
   cpuMetrics: null,
   maxEntries: DEFAULT_MAX_ENTRIES,
+  diagnostics: null,
 
   addReadings: (readings: SensorReading[]) => {
     const { latestReadings, history, maxEntries } = get();
@@ -95,6 +100,10 @@ export const useSensorStore = create<SensorStore>((set, get) => ({
 
   setCpuMetrics: (metrics: CpuMetrics) => {
     set({ cpuMetrics: metrics });
+  },
+
+  setDiagnostics: (diagnostics: DiagnosticsInfo) => {
+    set({ diagnostics });
   },
 }));
 

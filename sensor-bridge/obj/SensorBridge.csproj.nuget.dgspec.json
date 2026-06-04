@@ -45,7 +45,7 @@
           "dependencies": {
             "LibreHardwareMonitorLib": {
               "target": "Package",
-              "version": "[0.9.4, )"
+              "version": "[0.9.6, )"
             },
             "Microsoft.NET.ILLink.Tasks": {
               "suppressParent": "All",

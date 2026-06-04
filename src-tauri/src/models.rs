@@ -74,12 +74,30 @@ pub struct CpuMetrics {
 #[serde(rename_all = "camelCase")]
 pub struct DiagnosticsInfo {
     pub bridge_running: bool,
+    /// Whether the bridge TCP IPC connection is active
+    pub bridge_connected: bool,
+    /// Whether the bridge is running with Administrator privileges
+    pub bridge_elevated: bool,
+    /// Whether the bridge launch failed (e.g. UAC cancelled)
+    pub bridge_failed: bool,
     pub bridge_path: String,
     pub sensor_count: u32,
     pub last_refresh: u64,
     pub raw_sensor_names: Vec<String>,
     pub hardware_list: Vec<String>,
     pub error_log: String,
+    /// Total count of sensors discovered by the bridge
+    pub raw_sensor_count: u32,
+    /// Count of sensors that parsed as Temperature type
+    pub parsed_temperature_count: u32,
+    /// Names of sensors discovered but NOT emitting readings (stabilizing or invalid)
+    pub ignored_sensor_names: Vec<String>,
+    /// The Process ID of the running SensorBridge
+    pub bridge_pid: Option<u32>,
+    /// Timestamp of the last successfully processed JSON payload from the bridge
+    pub last_payload_timestamp: Option<u64>,
+    /// Number of JSON parse errors encountered during execution
+    pub json_parse_errors: u32,
 }
 
 // ─── Bridge protocol DTOs (deserialized from C# stdout) ─────────────────────
@@ -96,6 +114,11 @@ pub struct BridgeMessage {
     pub sensor_count: Option<u32>,
     pub timestamp: Option<u64>,
     pub error: Option<String>,
+    /// Whether the C# bridge process is running as Administrator
+    #[serde(default)]
+    pub is_elevated: Option<bool>,
+    /// The Process ID of the bridge process emitting this message
+    pub pid: Option<u32>,
 }
 
 #[allow(dead_code)]
@@ -108,6 +131,9 @@ pub struct BridgeSensorInfo {
     pub identifier: String,
     pub parent: String,
     pub hardware_name: String,
+    /// Hardware type string from C# (e.g. "Cpu", "GpuNvidia", "Motherboard")
+    #[serde(default)]
+    pub hardware_type: String,
     pub category: String,
 }
 

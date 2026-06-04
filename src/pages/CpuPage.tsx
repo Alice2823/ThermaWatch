@@ -38,6 +38,9 @@ const CpuPage: React.FC = () => {
 
     for (const sensor of cpuSensors) {
       if (sensor.sensorType in groups) {
+        if (sensor.sensorType === 'temperature' && /critical|limit|trip|threshold|warning|tjmax/i.test(sensor.name)) {
+          continue;
+        }
         groups[sensor.sensorType as keyof typeof groups].push(sensor);
       }
     }
@@ -96,7 +99,10 @@ const CpuPage: React.FC = () => {
   // Prepare chart data (last 2 minutes / 60 points)
   const chartsData = useMemo(() => {
     // Find package temp or first core temp
-    const tempSensorId = sensors.find(s => s.id === 'cpu-package' && s.category === 'CPU')?.id || groupedSensors.temperature[0]?.id;
+    const tempSensorId = sensors.find(s => 
+      s.category === 'CPU' && s.sensorType === 'temperature' &&
+      /package|core max|peci|enhanced cpu/i.test(s.name)
+    )?.id || groupedSensors.temperature[0]?.id;
     const loadSensorId = sensors.find(s => s.id === 'cpu-load-total' && s.category === 'CPU')?.id || groupedSensors.load[0]?.id;
 
     const tempHist = tempSensorId ? (history[tempSensorId] ?? []) : [];

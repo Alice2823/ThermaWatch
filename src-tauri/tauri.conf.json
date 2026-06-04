@@ -1,12 +1,38 @@
 {
   "productName": "ThermaWatch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "identifier": "com.thermawatch.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": "npm run build"
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "msi",
+      "nsis"
+    ],
+    "resources": [
+      "ThermaWatch.SensorBridge.exe"
+    ],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "wix": {
+        "language": "en-US"
+      },
+      "nsis": {
+        "installMode": "perMachine",
+        "startMenuFolder": "ThermaWatch"
+      }
+    }
   },
   "app": {
     "windows": [
@@ -15,7 +41,8 @@
         "width": 1200,
         "height": 800,
         "decorations": true,
-        "resizable": true
+        "resizable": true,
+        "visible": false
       }
     ],
     "security": {

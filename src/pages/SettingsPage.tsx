@@ -6,25 +6,47 @@ import { GlassCard } from '../components/common';
 const SettingsPage: React.FC = () => {
   const settings = useSettingsStore();
 
+  const unit = settings.temperatureUnit;
+
+  // Convert default thresholds for display
+  const getDisplayValue = (celsiusVal: number) => {
+    if (unit === 'F') {
+      return Math.round((celsiusVal * 9) / 5 + 32).toString();
+    }
+    return celsiusVal.toString();
+  };
+
   // Local state for thresholds to allow typing without immediate validation errors
-  const [warningInput, setWarningInput] = useState(settings.defaultThresholds.warning.toString());
-  const [criticalInput, setCriticalInput] = useState(settings.defaultThresholds.critical.toString());
+  const [warningInput, setWarningInput] = useState(() => {
+    const warning = settings.defaultThresholds.warning;
+    return settings.temperatureUnit === 'F' ? Math.round((warning * 9) / 5 + 32).toString() : warning.toString();
+  });
+  const [criticalInput, setCriticalInput] = useState(() => {
+    const critical = settings.defaultThresholds.critical;
+    return settings.temperatureUnit === 'F' ? Math.round((critical * 9) / 5 + 32).toString() : critical.toString();
+  });
   const [thresholdError, setThresholdError] = useState<string | null>(null);
 
-  // Sync inputs with settings store changes
+  // Sync inputs with settings store changes or unit changes
   useEffect(() => {
-    setWarningInput(settings.defaultThresholds.warning.toString());
-    setCriticalInput(settings.defaultThresholds.critical.toString());
-  }, [settings.defaultThresholds]);
+    setWarningInput(getDisplayValue(settings.defaultThresholds.warning));
+    setCriticalInput(getDisplayValue(settings.defaultThresholds.critical));
+  }, [settings.defaultThresholds, unit]);
 
   // Handle threshold updates on blur or press enter
   const handleThresholdChange = () => {
-    const warning = parseFloat(warningInput);
-    const critical = parseFloat(criticalInput);
+    let warning = parseFloat(warningInput);
+    let critical = parseFloat(criticalInput);
 
     if (isNaN(warning) || isNaN(critical)) {
       setThresholdError('Thresholds must be numeric values.');
       return;
+    }
+
+    // Convert back to Celsius if in Fahrenheit mode
+    if (unit === 'F') {
+      warning = ((warning - 32) * 5) / 9;
+      critical = ((critical - 32) * 5) / 9;
     }
 
     try {
@@ -113,7 +135,7 @@ const SettingsPage: React.FC = () => {
           <div className="grid grid-cols-2 gap-4">
             {/* Warning Threshold */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs text-white/70 font-medium">Warning Limit (°C)</label>
+              <label className="text-xs text-white/70 font-medium">Warning Limit (°{unit})</label>
               <input
                 type="number"
                 value={warningInput}
@@ -126,7 +148,7 @@ const SettingsPage: React.FC = () => {
 
             {/* Critical Threshold */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs text-white/70 font-medium">Critical Limit (°C)</label>
+              <label className="text-xs text-white/70 font-medium">Critical Limit (°{unit})</label>
               <input
                 type="number"
                 value={criticalInput}

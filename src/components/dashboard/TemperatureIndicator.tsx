@@ -22,7 +22,8 @@ function getTemperatureColor(temperature: number, thresholds: Thresholds): strin
 }
 
 function getTextShadow(color: string): string {
-  return `0 0 8px ${color}, 0 0 16px ${color}`;
+  // Soft, crisp, and high-end tech glow that is highly legible and premium
+  return `0 2px 8px ${color}25, 0 0 4px ${color}35`;
 }
 
 const sizeClasses: Record<'sm' | 'md' | 'lg', string> = {

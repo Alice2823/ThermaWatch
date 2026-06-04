@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ThermaWatch.SensorBridge")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a29b086f0ce00e74043268df816b036ca41cad2a")]
 [assembly: System.Reflection.AssemblyProductAttribute("ThermaWatch.SensorBridge")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ThermaWatch.SensorBridge")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -50,8 +50,11 @@ export const useAlertStore = create<AlertStore>((set, get) => ({
 
     let changed = false;
 
-    // Filter only temperature sensors
-    const tempSensors = sensors.filter((s) => s.sensorType === 'temperature');
+    // Filter only temperature sensors (excluding static trip points/limits)
+    const tempSensors = sensors.filter((s) => 
+      s.sensorType === 'temperature' &&
+      !/critical|limit|trip|threshold|warning|tjmax/i.test(s.name)
+    );
 
     for (const sensor of tempSensors) {
       const reading = latestReadings[sensor.id];

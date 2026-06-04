@@ -37,6 +37,9 @@ const GpuPage: React.FC = () => {
 
     for (const sensor of gpuSensors) {
       if (sensor.sensorType in groups) {
+        if (sensor.sensorType === 'temperature' && /critical|limit|trip|threshold|warning|tjmax/i.test(sensor.name)) {
+          continue;
+        }
         groups[sensor.sensorType as keyof typeof groups].push(sensor);
       }
     }
@@ -46,7 +49,14 @@ const GpuPage: React.FC = () => {
 
   // Find specific GPU readings for summary cards
   const stats = useMemo(() => {
-    const coreTempSensor = gpuSensors.find(s => s.id.includes('temp-core')) || groupedSensors.temperature[0];
+    let coreTempSensor: typeof gpuSensors[number] | undefined = gpuSensors.find(s => s.id.includes('temp-core')) || groupedSensors.temperature[0];
+    let isFallbackTemp = false;
+    if (!coreTempSensor) {
+      coreTempSensor = sensors.find(s => s.category === 'CPU' && s.sensorType === 'temperature');
+      if (coreTempSensor) {
+        isFallbackTemp = true;
+      }
+    }
     const coreLoadSensor = gpuSensors.find(s => s.id.includes('load-core')) || groupedSensors.load[0];
     const vramLoadSensor = gpuSensors.find(s => s.id.includes('load-vram')) || gpuSensors.find(s => s.id.includes('vram')) || groupedSensors.load[1];
     const powerSensor = gpuSensors.find(s => s.sensorType === 'power');
@@ -68,12 +78,20 @@ const GpuPage: React.FC = () => {
       coreClock,
       memClock,
       hardwareName: gpuSensors[0]?.hardwareName || 'GPU',
+      isFallbackTemp,
     };
-  }, [gpuSensors, groupedSensors, latestReadings, temperatureUnit]);
+  }, [sensors, gpuSensors, groupedSensors, latestReadings, temperatureUnit]);
 
   // Prepare chart data (last 2 minutes / 60 points)
   const chartsData = useMemo(() => {
-    const coreTempSensor = gpuSensors.find(s => s.id.includes('temp-core')) || groupedSensors.temperature[0];
+    let coreTempSensor: typeof gpuSensors[number] | undefined = gpuSensors.find(s => s.id.includes('temp-core')) || groupedSensors.temperature[0];
+    let isFallbackTemp = false;
+    if (!coreTempSensor) {
+      coreTempSensor = sensors.find(s => s.category === 'CPU' && s.sensorType === 'temperature');
+      if (coreTempSensor) {
+        isFallbackTemp = true;
+      }
+    }
     const coreLoadSensor = gpuSensors.find(s => s.id.includes('load-core')) || groupedSensors.load[0];
 
     const tempHist = coreTempSensor ? (history[coreTempSensor.id] ?? []) : [];
@@ -92,10 +110,10 @@ const GpuPage: React.FC = () => {
     return {
       tempPoints,
       loadPoints,
-      tempSensorName: coreTempSensor ? coreTempSensor.name : 'GPU Temp',
+      tempSensorName: coreTempSensor ? (isFallbackTemp ? 'GPU Temp (CPU Die)' : coreTempSensor.name) : 'GPU Temp',
       loadSensorName: coreLoadSensor ? coreLoadSensor.name : 'GPU Load',
     };
-  }, [history, gpuSensors, groupedSensors, temperatureUnit]);
+  }, [sensors, history, gpuSensors, groupedSensors, temperatureUnit]);
 
   if (isLoading) {
     return <LoadingSkeleton count={6} />;
@@ -135,7 +153,7 @@ const GpuPage: React.FC = () => {
       {/* Summary Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <SummaryCard
-          label="GPU Temp"
+          label={stats.isFallbackTemp ? "GPU Temp (CPU Die)" : "GPU Temp"}
           value={`${stats.coreTemp.toFixed(1)}°${temperatureUnit}`}
           glowColor="var(--accent-critical)"
           valueColor="text-[var(--accent-critical)]"

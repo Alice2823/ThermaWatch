@@ -7,6 +7,7 @@ import SensorGroup from '../components/dashboard/SensorGroup';
 import GlassCard from '../components/common/GlassCard';
 import type { SensorCategory, SensorInfo, SensorReading } from '../types/sensor';
 import type { Thresholds } from '../types/alert';
+import { convertTemperature } from '../utils/sensorFormat';
 
 const CATEGORIES: SensorCategory[] = ['CPU', 'GPU', 'Storage', 'Motherboard', 'Other'];
 
@@ -14,6 +15,36 @@ function getAlertLevel(temperature: number, thresholds: Thresholds) {
   if (temperature >= thresholds.critical) return 'critical';
   if (temperature >= thresholds.warning) return 'warning';
   return 'normal';
+}
+
+/** Administrator elevation required warning banner */
+function AdminPermissionBanner() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4 }}
+      className="bg-glass-bg backdrop-blur-glass border border-[var(--accent-warning)] rounded-card p-4 shadow-glass"
+      style={{ boxShadow: '0 0 24px rgba(251,146,60,0.25)' }}
+    >
+      <div className="flex items-start gap-3">
+        <span className="text-2xl mt-0.5" role="img" aria-label="warning">🔐</span>
+        <div className="flex flex-col gap-1">
+          <p className="text-sm font-semibold text-[var(--accent-warning)]">
+            Administrator Permission Required
+          </p>
+          <p className="text-xs text-white/65 leading-relaxed">
+            ThermaWatch requires <strong className="text-white/85">Administrator privileges</strong> to access
+            hardware thermal sensors via LibreHardwareMonitor. Temperature readings are unavailable.
+          </p>
+          <p className="text-xs text-white/45 mt-1">
+            Please <strong className="text-white/65">restart ThermaWatch</strong> and accept the elevation
+            (UAC) prompt to enable full hardware monitoring.
+          </p>
+        </div>
+      </div>
+    </motion.div>
+  );
 }
 
 /** Skeleton loading grid */
@@ -53,7 +84,7 @@ function NoSensorsState() {
 }
 
 /** Thermal warning banner */
-function ThermalWarningBanner({ warnings }: { warnings: { name: string; level: string; temp: number }[] }) {
+function ThermalWarningBanner({ warnings, temperatureUnit }: { warnings: { name: string; level: string; temp: number }[]; temperatureUnit: 'C' | 'F' }) {
   if (warnings.length === 0) return null;
 
   const hasCritical = warnings.some((w) => w.level === 'critical');
@@ -79,7 +110,7 @@ function ThermalWarningBanner({ warnings }: { warnings: { name: string; level: s
                   : 'border-[var(--accent-warning)] text-[var(--accent-warning)] bg-[var(--accent-warning)]/10'
               }`}
             >
-              {w.name}: {w.temp.toFixed(1)}°C
+              {w.name}: {convertTemperature(w.temp, temperatureUnit).toFixed(1)}°{temperatureUnit}
             </span>
           ))}
         </div>
@@ -89,12 +120,12 @@ function ThermalWarningBanner({ warnings }: { warnings: { name: string; level: s
 }
 
 /** Mini sparkline chart for the hottest sensor */
-function HottestSensorChart({ history }: { history: SensorReading[] }) {
+function HottestSensorChart({ history, temperatureUnit }: { history: SensorReading[]; temperatureUnit: 'C' | 'F' }) {
   // Show last ~60 readings (2 minutes at 2s interval)
   const data = useMemo(() => {
     const recent = history.slice(-60);
-    return recent.map((r) => ({ temp: r.temperature, time: r.timestamp }));
-  }, [history]);
+    return recent.map((r) => ({ temp: convertTemperature(r.temperature, temperatureUnit), time: r.timestamp }));
+  }, [history, temperatureUnit]);
 
   if (data.length < 2) return null;
 
@@ -127,8 +158,10 @@ const DashboardPage: React.FC = () => {
   const history = useSensorStore((s) => s.history);
   const isLoading = useSensorStore((s) => s.isLoading);
   const cpuMetrics = useSensorStore((s) => s.cpuMetrics);
+  const diagnostics = useSensorStore((s) => s.diagnostics);
   const thresholds = useSettingsStore((s) => s.thresholds);
   const defaultThresholds = useSettingsStore((s) => s.defaultThresholds);
+  const temperatureUnit = useSettingsStore((s) => s.temperatureUnit);
 
   // Group sensors by category
   const sensorsByCategory = useMemo(() => {
@@ -152,7 +185,11 @@ const DashboardPage: React.FC = () => {
   // Compute system stats
   const stats = useMemo(() => {
     // STRICT: Only temperature sensors with valid readings (finite, > 0, < 150°C)
-    const tempSensors = sensors.filter(s => s.sensorType === 'temperature');
+    // Filter out static trip points/limit sensors (e.g. names containing "critical", "limit", "trip", "threshold", "warning", "tjmax")
+    const tempSensors = sensors.filter(s => 
+      s.sensorType === 'temperature' && 
+      !/critical|limit|trip|threshold|warning|tjmax/i.test(s.name)
+    );
     const tempReadings = tempSensors
       .map(s => latestReadings[s.id])
       .filter((r): r is SensorReading =>
@@ -202,7 +239,10 @@ const DashboardPage: React.FC = () => {
   // Find hottest sensor history for mini chart
   const hottestHistory = useMemo(() => {
     if (stats.highestTemp === 0) return [];
-    const tempSensors = sensors.filter(s => s.sensorType === 'temperature');
+    const tempSensors = sensors.filter(s => 
+      s.sensorType === 'temperature' && 
+      !/critical|limit|trip|threshold|warning|tjmax/i.test(s.name)
+    );
     const hottestSensor = tempSensors.find(s => latestReadings[s.id]?.temperature === stats.highestTemp);
     if (!hottestSensor) return [];
     return history[hottestSensor.id] ?? [];
@@ -215,8 +255,11 @@ const DashboardPage: React.FC = () => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: 'easeOut' }}
     >
+      {/* Administrator Permission Warning — shown when UAC was denied */}
+      {diagnostics?.bridgeFailed && <AdminPermissionBanner />}
+
       {/* Thermal Warning Banner */}
-      <ThermalWarningBanner warnings={thermalWarnings} />
+      <ThermalWarningBanner warnings={thermalWarnings} temperatureUnit={temperatureUnit} />
 
       {/* Loading State */}
       {isLoading ? (
@@ -247,7 +290,7 @@ const DashboardPage: React.FC = () => {
               <div className="flex flex-col gap-1">
                 <span className="text-xs uppercase tracking-wider text-white/40">Hottest</span>
                 <span className="text-2xl font-mono font-bold text-[var(--accent-critical)]">
-                  {stats.highestTemp.toFixed(1)}°C
+                  {convertTemperature(stats.highestTemp, temperatureUnit).toFixed(1)}°{temperatureUnit}
                 </span>
                 <span className="text-xs text-white/50 truncate">{stats.highestName}</span>
               </div>
@@ -258,7 +301,7 @@ const DashboardPage: React.FC = () => {
               <div className="flex flex-col gap-1">
                 <span className="text-xs uppercase tracking-wider text-white/40">Average</span>
                 <span className="text-2xl font-mono font-bold text-[var(--accent-safe)]">
-                  {stats.avgTemp.toFixed(1)}°C
+                  {convertTemperature(stats.avgTemp, temperatureUnit).toFixed(1)}°{temperatureUnit}
                 </span>
               </div>
             </GlassCard>
@@ -293,7 +336,7 @@ const DashboardPage: React.FC = () => {
                     {stats.highestName}
                   </span>
                 </div>
-                <HottestSensorChart history={hottestHistory} />
+                <HottestSensorChart history={hottestHistory} temperatureUnit={temperatureUnit} />
               </GlassCard>
             </motion.div>
           )}
